@@ -26,6 +26,7 @@ return {
         "markdown_inline",
         "json",
         "ini",
+        "python",
       },
     },
   },
