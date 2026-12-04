@@ -30,26 +30,4 @@ return {
       },
     },
   },
-  {
-    "mason-org/mason.nvim",
-    opts = {
-      ensure_installed = {
-        "yaml-language-server",
-        "yamlfmt",
-        "yamllint",
-        "gh-actions-language-server",
-        "actionlint",
-        "bash-language-server",
-        "shfmt",
-        "shellcheck",
-        "hadolint",
-        "dockerfile-language-server",
-        "dockerfmt",
-        "ansiblels",
-        "ansible-lint",
-        "basedpyright",
-        "ruff",
-      },
-    },
-  },
 }

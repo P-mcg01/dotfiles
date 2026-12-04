@@ -14,6 +14,26 @@ M.base46 = {
   -- },
 }
 
+M.mason = {
+  pkgs = {
+    "yaml-language-server",
+    "yamlfmt",
+    "yamllint",
+    "gh-actions-language-server",
+    "actionlint",
+    "bash-language-server",
+    "shfmt",
+    "shellcheck",
+    "hadolint",
+    "dockerfile-language-server",
+    "dockerfmt",
+    "ansible-language-server",
+    "ansible-lint",
+    "basedpyright",
+    "ruff",
+  },
+}
+
 -- M.nvdash = { load_on_startup = true }
 -- M.ui = {
 --       tabufline = {

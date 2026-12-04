@@ -267,10 +267,10 @@ install_packages() {
 
       run_as_root env DEBIAN_FRONTEND=noninteractive \
         apt-get install -y --no-install-recommends "$@" || {
-        status=$?
-        fail "apt-get install failed with exit status $status"
-        return 1
-      }
+          status=$?
+          fail "apt-get install failed with exit status $status"
+          return 1
+        }
       ;;
     fedora)
       require_command dnf rpm || return 1
