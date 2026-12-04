@@ -70,6 +70,107 @@ get_os_release() {
   printf '%s\n' "$ID"
 }
 
+# @brief Reads a field from an os-release file.
+#
+# @param $1 field Field name to read.
+# @param $2 os_release_file Path to os-release file (default: /etc/os-release)
+# @return 0 On success.
+# @return 1 If the file is not readable, the field is invalid, or it is empty.
+get_os_release_field() {
+  local field="${1:-}"
+  local os_release_file="${2:-/etc/os-release}"
+  local value
+
+  if [[ -z "$field" ]]; then
+    fail "os-release field is required."
+    return 1
+  fi
+
+  if [[ ! "$field" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
+    fail "invalid os-release field: $field"
+    return 1
+  fi
+
+  if [[ ! -r "$os_release_file" ]]; then
+    fail "os-release file is not readable: $os_release_file"
+    return 1
+  fi
+
+  value="$(
+    # shellcheck disable=SC1090
+    source "$os_release_file" > /dev/null 2>&1
+    printf '%s' "${!field:-}"
+  )"
+
+  if [[ -z "$value" ]]; then
+    fail "os-release field is empty: $field"
+    return 1
+  fi
+
+  printf '%s\n' "$value"
+}
+
+# @brief Maps the detected distribution to a supported package family.
+#
+# @param $1 os_release_file Path to os-release file (default: /etc/os-release)
+# @return 0 On success.
+# @return 1 If the distribution is not supported.
+get_distribution_family() {
+  local os_release_file="${1:-${OS_RELEASE_FILE:-/etc/os-release}}"
+  local distribution="${CHEZMOI_OS_RELEASE_ID:-}"
+  local distribution_like="${CHEZMOI_OS_RELEASE_ID_LIKE:-}"
+  local candidate
+
+  if [[ -z "$distribution" ]]; then
+    distribution="$(get_os_release "$os_release_file")" || return 1
+  fi
+
+  if [[ -z "$distribution_like" ]]; then
+    distribution_like="$(
+      get_os_release_field ID_LIKE "$os_release_file" 2> /dev/null || true
+    )"
+  fi
+
+  for candidate in $distribution $distribution_like; do
+    case "$candidate" in
+      debian | ubuntu | linuxmint | pop | raspbian | kali | elementary | zorin | \
+        neon | mx | devuan | deepin | pureos)
+        printf 'debian\n'
+        return 0
+        ;;
+      fedora | rhel | centos | rocky | almalinux | ol | nobara)
+        printf 'fedora\n'
+        return 0
+        ;;
+    esac
+  done
+
+  fail "unsupported distribution: $distribution${distribution_like:+ (ID_LIKE=$distribution_like)}"
+  return 1
+}
+
+# @brief Returns the operating system name, prioritizing chezmoi variables.
+#
+# @return 0 On success.
+# @return 1 If the operating system is not supported.
+get_operating_system() {
+  local operating_system="${CHEZMOI_OS:-${CHEZMOI_KERNEL_OSTYPE:-}}"
+
+  if [[ -z "$operating_system" ]]; then
+    operating_system="$(uname -s)"
+  fi
+
+  case "${operating_system,,}" in
+    linux)
+      printf 'linux\n'
+      ;;
+    *)
+      fail "unsupported operating system: $operating_system"
+      return 1
+      ;;
+  esac
+}
+
 # @brief Maps the system architecture to a supported architecture name.
 #
 # @param $1 arch Architecture string (default: output of uname -m)

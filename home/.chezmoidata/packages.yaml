@@ -1,0 +1,19 @@
+packages:
+  common:
+    - git
+    - kitty-terminfo
+    - lsd
+    - python3
+    - sudo
+    - unzip
+    - wget
+    - zsh
+  debian:
+    - apt-transport-https
+    - build-essential
+    - ca-certificates
+    - curl
+    - python3-venv
+  fedora:
+    - gcc
+    - make
